@@ -20,7 +20,10 @@ jobs:
         with:
           python-version: "3.14"
       - name: Install test dependencies
-        run: pip install -r requirements_test.txt
+        # The test plugin patches habluetooth without pinning it: take the version this Home Assistant asks for
+        run: |
+          pip install -r requirements_test.txt
+          pip install habluetooth -c "$(python -c 'import homeassistant, pathlib; print(pathlib.Path(homeassistant.__file__).parent / "package_constraints.txt")')"
       - name: Run tests
         run: pytest
 
